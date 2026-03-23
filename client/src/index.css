@@ -1,0 +1,615 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0f0f0f;
+  color: #e0e0e0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid #222;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.app-header h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.app-header p {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.app-body {
+  display: grid;
+  grid-template-columns: 260px 1fr 320px;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Song Loader */
+.song-loader {
+  padding: 16px;
+  border-bottom: 1px solid #222;
+}
+
+/* File Uploader */
+.file-uploader {
+  padding: 16px;
+  border-bottom: 1px solid #222;
+}
+
+.file-uploader h2,
+.song-library h2,
+.annotations h2,
+.chat-sidebar h2 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.drop-zone {
+  border: 1px dashed #333;
+  border-radius: 8px;
+  padding: 20px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  margin-bottom: 10px;
+}
+
+.drop-zone:hover, .drop-zone.dragging {
+  border-color: #7c6af7;
+  background: #1a1a2e;
+}
+
+.drop-zone.has-file {
+  border-color: #7c6af7;
+  border-style: solid;
+}
+
+.drop-hint {
+  color: #555;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.file-name {
+  color: #7c6af7;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.analyze-error {
+  color: #e05555;
+  font-size: 0.8rem;
+  padding: 8px 16px;
+}
+
+/* Analysis stats bar */
+.analysis-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid #222;
+  border-bottom: 1px solid #222;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #1a1a2e;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 52px;
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #666;
+}
+
+.stat-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #7c6af7;
+  font-family: monospace;
+}
+
+/* Transport controls */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.play-btn {
+  background: #7c6af7;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+  cursor: pointer;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.play-btn:hover { background: #6a58e0; }
+
+.time-display {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+/* Waveform */
+.waveform-container {
+  position: relative;
+  height: 60px;
+  background: #111;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.waveform-progress {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  background: rgba(124, 106, 247, 0.08);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.waveform-bars {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 1px;
+  padding: 4px 4px;
+}
+
+.waveform-bar {
+  flex: 1;
+  border-radius: 1px;
+  min-width: 1px;
+  transition: background 0.1s;
+}
+
+/* Spectrum display */
+.spectrum-display {
+  padding-top: 8px;
+}
+
+.spectrum-display h3 {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.spectrum-bars {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 120px;
+}
+
+.spectrum-band {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.bar-track {
+  flex: 1;
+  width: 100%;
+  background: #1a1a1a;
+  border-radius: 3px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 3px;
+  transition: height 0.3s ease;
+  min-height: 2px;
+}
+
+.band-label {
+  font-size: 0.65rem;
+  color: #888;
+  font-weight: 600;
+}
+
+.band-range {
+  font-size: 0.55rem;
+  color: #444;
+  text-align: center;
+}
+
+.band-db {
+  font-size: 0.6rem;
+  color: #555;
+  font-family: monospace;
+}
+
+
+.left-panel {
+  border-right: 1px solid #222;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.song-library {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 0 0 auto;
+  max-height: 50%;
+  border-bottom: 1px solid #222;
+}
+
+.song-library ul {
+  list-style: none;
+}
+
+.song-item {
+  padding: 10px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 0.15s;
+}
+
+.song-item:hover {
+  background: #1a1a1a;
+}
+
+.song-item.active {
+  background: #1e1e2e;
+  border-left: 2px solid #7c6af7;
+  padding-left: 6px;
+}
+
+.song-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #e0e0e0;
+}
+
+.song-artist {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+/* Annotations */
+.annotations {
+  padding: 16px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.annotation-input {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.timestamp-badge {
+  font-size: 0.75rem;
+  background: #1e1e2e;
+  color: #7c6af7;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-family: monospace;
+}
+
+.annotation-input input {
+  flex: 1;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #e0e0e0;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.annotation-input input:focus {
+  border-color: #7c6af7;
+}
+
+.annotation-input button,
+.chat-input button {
+  background: #7c6af7;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+
+.annotation-input button:hover,
+.chat-input button:hover {
+  background: #6a58e0;
+}
+
+.annotation-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.annotation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.time-btn {
+  background: #1e1e2e;
+  color: #7c6af7;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: monospace;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.time-btn:hover {
+  background: #2a2a3e;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: #555;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-left: auto;
+  line-height: 1;
+  transition: color 0.15s;
+}
+
+.delete-btn:hover {
+  color: #e05555;
+}
+
+.empty {
+  color: #555;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+/* Center Panel */
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.empty-state {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #444;
+  font-size: 0.95rem;
+}
+
+.player {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.song-info h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.song-info p {
+  color: #888;
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+.song-notes {
+  color: #666;
+  font-size: 0.82rem;
+  margin-top: 8px;
+  font-style: italic;
+}
+
+.youtube-container {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.youtube-container > div,
+.youtube-container iframe {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.loading {
+  color: #555;
+  font-size: 0.85rem;
+}
+
+/* Right Panel - Chat */
+.right-panel {
+  border-left: 1px solid #222;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.chat-context {
+  font-size: 0.75rem;
+  color: #7c6af7;
+  font-family: monospace;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+  min-height: 0;
+}
+
+.message {
+  max-width: 100%;
+}
+
+.message p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.message-body {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #ccc;
+  border-bottom-left-radius: 2px;
+}
+
+.message-body h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7c6af7;
+  margin: 14px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #2a2a3e;
+}
+
+.message-body h3:first-child { margin-top: 0; }
+
+.message-body p { margin-bottom: 8px; }
+.message-body p:last-child { margin-bottom: 0; }
+
+.message-body strong { color: #e0e0e0; font-weight: 600; }
+
+.message-body ul, .message-body ol {
+  padding-left: 16px;
+  margin-bottom: 8px;
+}
+
+.message-body li { margin-bottom: 4px; }
+
+.message.user p {
+  background: #1e1e2e;
+  color: #e0e0e0;
+  border-bottom-right-radius: 2px;
+}
+
+.message.assistant p {
+  background: #1a1a1a;
+  color: #ccc;
+  border-bottom-left-radius: 2px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input input {
+  flex: 1;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #e0e0e0;
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.chat-input input:focus {
+  border-color: #7c6af7;
+}
+
+.chat-input input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chat-input button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
